@@ -1,3 +1,14 @@
+import os
+import urllib.request
+
+MODEL_PATH = "checkpoint_best_ema.pth"
+MODEL_URL = "https://huggingface.co/Elkhat/waste-sorting/resolve/main/checkpoint_best_ema.pth"
+
+if not os.path.exists(MODEL_PATH):
+    print("Скачивание модели с Hugging Face...")
+    urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+    print("Модель успешно скачана!")
+    
 import base64
 import csv
 import hashlib
