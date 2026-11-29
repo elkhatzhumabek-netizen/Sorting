@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting — Smart Waste Sorting</title>
+
+<style>
+:root {
+    --green:#263f2b;
+    --red:#a9362c;
+    --cream:#f7f1e7;
+    --ink:#263329;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+}
+.page {width:min(1400px,94%);margin:auto}
+header {
+    min-height:88px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    border-bottom:1px solid #e5ddcf;
+    flex-wrap:wrap;
+}
+.logo {font-size:36px;font-weight:bold;color:var(--green)}
+.logo span,.hero h1 span {color:var(--red)}
+nav {display:flex;gap:20px;flex-wrap:wrap}
+nav a {color:var(--green);text-decoration:none;font-weight:bold}
+.user-area {display:flex;align-items:center;gap:10px}
+button {cursor:pointer}
+.logout {
+    border:0;border-radius:20px;padding:9px 14px;
+    background:#e8e4d9;color:var(--green)
+}
+.hero {text-align:center;padding:35px 0 22px}
+.hero h1 {font-size:36px;color:var(--green);margin:0 0 10px}
+.notice {
+    margin:0 auto 20px;
+    max-width:850px;
+    padding:12px 16px;
+    border-radius:12px;
+    background:#fff8e8;
+    color:#725b2e;
+    font-size:13px;
+    line-height:1.5;
+}
+.upload {
+    min-height:140px;border:2px dashed #bd796d;
+    border-radius:18px;display:flex;justify-content:center;
+    align-items:center;flex-direction:column;gap:9px;
+    cursor:pointer;background:#ffffff66;text-align:center;
+    padding:18px;
+}
+.upload:hover,.upload.dragover {background:#fffaf1;border-color:var(--red)}
+.upload-icon {font-size:34px}
+.upload-title {font-size:18px;font-weight:bold;color:var(--green)}
+.upload-description {font-size:13px;color:#777}
+#fileInput {display:none}
+.consent {
+    display:flex;align-items:flex-start;gap:9px;
+    max-width:850px;margin:14px auto;font-size:13px;color:#666;
+}
+.consent input {margin-top:2px}
+#status {
+    min-height:48px;display:flex;align-items:center;
+    justify-content:center;text-align:center;color:#666;
+}
+.grid {
+    display:grid;grid-template-columns:repeat(3,1fr);gap:17px;
+}
+.category {
+    position:relative;min-height:160px;padding:16px;
+    border-radius:18px;overflow:hidden;cursor:pointer;
+    background:linear-gradient(135deg,#fffdf5,#e7eadb);
+    box-shadow:0 5px 13px #35302320;transition:.2s;
+}
+.category:nth-child(3n) {
+    background:linear-gradient(135deg,#fff7ef,#f2d9d2);
+}
+.category:hover {transform:translateY(-3px)}
+.category-header {display:flex;align-items:center;gap:10px;padding-right:75px}
+.category-icon {font-size:24px}
+.category-name {font-size:16px;font-weight:bold;overflow-wrap:anywhere}
+.category-description {
+    margin-top: 7px;
+    margin-left: 34px;
+    max-width: 260px;
+    color: #85877e;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.count {
+    position:absolute;top:14px;right:14px;padding:7px 10px;
+    border-radius:25px;background:#f2d5ce;color:#8e342b;
+    font-size:12px;font-weight:bold;
+}
+.thumbnails {
+    display:flex;align-items:center;gap:8px;margin-top:12px;
+    min-height:84px;overflow-x:auto;position:relative;z-index:1;
+}
+.thumb {
+    width:82px;height:80px;flex-shrink:0;object-fit:contain;
+    padding:4px;border-radius:9px;background:white;
+}
+.empty {color:#999;font-size:12px}
+.accent {
+    position:absolute;width:110px;height:45px;right:-20px;
+    bottom:-20px;transform:rotate(-25deg);
+    background:#426344;border-radius:15px;
+}
+.category:nth-child(3n) .accent {background:#a9362c}
+footer {
+    margin:28px 0;padding:19px;background:var(--green);
+    color:white;border-radius:14px;display:flex;
+    justify-content:space-between;gap:12px;
+}
+.modal {
+    display:none;position:fixed;inset:0;background:#0009;
+    z-index:200;justify-content:center;align-items:center;padding:20px;
+}
+.modal.open {display:flex}
+.modal-content {
+    background:#fffdf8;width:min(850px,100%);
+    max-height:85vh;overflow:auto;border-radius:20px;padding:23px;
+}
+.modal-header {display:flex;justify-content:space-between;align-items:center}
+.modal-header h2 {color:var(--green);overflow-wrap:anywhere}
+.close {
+    border:0;border-radius:50%;width:38px;height:38px;
+    font-size:22px;
+}
+.gallery {
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px;
+}
+.crop-card {
+    background:#f8f5ed;border:1px solid #e8e1d5;
+    padding:9px;border-radius:12px;
+}
+.crop-card img {
+    width:100%;height:150px;object-fit:contain;
+    background:white;border-radius:8px;
+}
+.crop-caption {text-align:center;font-size:12px;padding-top:8px;color:#586052}
+.toast {
+    position:fixed;top:16px;left:50%;transform:translate(-50%,-20px);
+    background:#f0f7e9;color:#29472d;border:1px solid #c9d7bf;
+    border-radius:25px;padding:11px 18px;font-weight:bold;
+    opacity:0;pointer-events:none;transition:.25s;z-index:700;
+}
+.toast.show {opacity:1;transform:translate(-50%,0)}
+.auth-overlay {
+    position:fixed;inset:0;z-index:500;
+    background:linear-gradient(135deg,#1e3525ee,#74372fee);
+    display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.auth-box {
+    width:min(430px,100%);background:#fffdf8;
+    border-radius:22px;padding:30px;box-shadow:0 20px 70px #0005;
+}
+.auth-logo {
+    text-align:center;font-size:34px;font-weight:800;
+    color:var(--green);margin-bottom:8px;
+}
+.auth-logo span {color:var(--red)}
+.auth-box h2 {text-align:center;color:var(--green);margin:10px 0}
+.auth-note {text-align:center;color:#777;font-size:13px;line-height:1.5;margin-bottom:22px}
+.auth-box label.field-label {
+    display:block;font-size:13px;font-weight:bold;
+    color:#435044;margin:14px 0 6px;
+}
+.auth-box input:not([type=checkbox]) {
+    width:100%;padding:13px 14px;border:1px solid #d9d7ca;
+    border-radius:10px;font-size:15px;outline:none;background:white;
+}
+.auth-box input:focus {border-color:#567858;box-shadow:0 0 0 3px #56785820}
+.auth-submit {
+    width:100%;margin-top:20px;padding:14px;border:0;
+    border-radius:11px;background:var(--green);color:white;
+    font-weight:bold;font-size:15px;
+}
+.auth-submit:disabled {opacity:.6;cursor:wait}
+.auth-error {min-height:20px;margin-top:12px;color:#b3261e;font-size:13px;text-align:center}
+.auth-switch {
+    margin-top:16px;text-align:center;color:var(--green);
+    font-size:13px;cursor:pointer;text-decoration:underline;
+}
+.auth-privacy {text-align:center;color:#888;font-size:11px;line-height:1.45;margin-top:14px}
+@media(max-width:850px) {.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px) {
+    .grid{grid-template-columns:1fr}
+    .hero h1{font-size:28px}
+    footer{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<div class="auth-overlay" id="authOverlay">
+    <form class="auth-box" id="authForm">
+        <div class="auth-logo">♻ Sort<span>ing</span></div>
+        <h2 id="authTitle">Добро пожаловать!</h2>
+        <p class="auth-note" id="authNote">
+            Создайте аккаунт или войдите, чтобы пользоваться Sorting.
+        </p>
+
+        <div id="nameField">
+            <label class="field-label" for="authName">Ваше имя</label>
+            <input id="authName" type="text" maxlength="50"
+                   placeholder="Например, Эльхат" autocomplete="name">
+        </div>
+
+        <label class="field-label" for="authPhone">Номер телефона</label>
+        <input id="authPhone" type="tel" maxlength="18"
+               placeholder="+7 7XX XXX XX XX" autocomplete="tel" required>
+
+        <label class="field-label" for="authPassword">Пароль</label>
+        <input id="authPassword" type="password" minlength="8"
+               maxlength="128" placeholder="Минимум 8 символов"
+               autocomplete="current-password" required>
+
+        <div id="consentField" class="consent" style="margin:14px 0 0">
+            <input type="checkbox" id="trainingConsent">
+            <label for="trainingConsent">
+                Разрешаю использовать загруженные мной фотографии
+                для проверки и улучшения модели Sorting. Это необязательно.
+            </label>
+        </div>
+
+        <button class="auth-submit" id="authSubmit" type="submit">
+            Зарегистрироваться
+        </button>
+
+        <div class="auth-switch" id="authSwitch">
+            Уже есть аккаунт? Войти
+        </div>
+        <div class="auth-error" id="authError"></div>
+
+        <div class="auth-privacy">
+            Ваш пароль хранится в защищённом виде.
+        </div>
+    </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="page">
+<header>
+    <div class="logo">♻ Sort<span>ing</span></div>
+    <nav>
+        <a href="/">Главная</a>
+        <a href="#categories">Категории</a>
+        <a href="#about">О проекте</a>
+    </nav>
+    <div class="user-area" id="userArea" hidden>
+        <span id="userGreeting"></span>
+        <button class="logout" id="logoutButton">Выйти</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Sort Your <span>Waste</span></h1>
+    <p>Загрузите фотографию — AI распознает каждый предмет и распределит его по категориям.</p>
+</section>
+
+<div class="notice">
+    Важно: AI может ошибаться при распознавании отходов.
+    Проверяйте результаты перед сортировкой.
+</div>
+
+<label class="upload" id="uploadZone" for="fileInput">
+    <div class="upload-icon">☁</div>
+    <div class="upload-title">Загрузите фотографию или перетащите её сюда</div>
+    <div class="upload-description">Поддерживаются изображения до 10 МБ</div>
+    <input type="file" id="fileInput" accept="image/*">
+</label>
+
+<div class="consent">
+    <input type="checkbox" id="uploadConsent">
+    <label for="uploadConsent">
+        Разрешаю использовать эту фотографию и найденные на ней объекты
+        для проверки и улучшения модели Sorting.
+    </label>
+</div>
+
+<div id="status">Загрузите фотографию, чтобы начать сортировку.</div>
+<section class="grid" id="categories"></section>
+
+<footer id="about">
+    <span>♧ Together for a greener planet</span>
+    <span>Sorting · Smart Recycling Solution</span>
+</footer>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Найденные предметы</h2>
+            <button class="close" id="closeModal">×</button>
+        </div>
+        <div class="gallery" id="gallery"></div>
+    </div>
+</div>
+
+<script>
+const CLASS_NAMES = [
+    "battery",
+    "cardboard",
+    "clear_bottle",
+    "colored_bottle",
+    "hdpe",
+    "metal",
+    "paper",
+    "plastic_bag",
+    "other_waste"
+];
+
+const CLASS_LABELS = {
+    battery: "Battery",
+    cardboard: "Cardboard",
+    clear_bottle: "Clear Bottle",
+    colored_bottle: "Colored Bottle",
+    hdpe: "HDPE",
+    metal: "Metal",
+    paper: "Paper",
+    plastic_bag: "Plastic Bag",
+    other_waste: "Other Waste"
+};
+
+const OTHER_WASTE_DESCRIPTION =
+    "Includes all items that do not belong to any of the other waste categories.";
+
+const ICONS = {
+    battery: "🔋",
+    cardboard: "📦",
+    clear_bottle: "🧴",
+    colored_bottle: "🍾",
+    hdpe: "♻",
+    metal: "🥫",
+    paper: "📄",
+    plastic_bag: "🛍",
+    other_waste: "🗑"
+};
+
+const categories = document.getElementById("categories");
+const fileInput = document.getElementById("fileInput");
+const statusEl = document.getElementById("status");
+const uploadZone = document.getElementById("uploadZone");
+const modal = document.getElementById("modal");
+const gallery = document.getElementById("gallery");
+const toast = document.getElementById("toast");
+
+const authOverlay = document.getElementById("authOverlay");
+const authForm = document.getElementById("authForm");
+const authError = document.getElementById("authError");
+const authSubmit = document.getElementById("authSubmit");
+
+let groupedItems = {};
+let authMode = "register";
+let toastTimer;
+
+function resetCategories() {
+    groupedItems = {};
+    CLASS_NAMES.forEach(name => groupedItems[name] = []);
+    renderCategories();
+}
+
+function renderCategories() {
+    categories.innerHTML = "";
+
+    CLASS_NAMES.forEach(className => {
+        const items = groupedItems[className] || [];
+
+        const card = document.createElement("div");
+        card.className = "category";
+
+        const header = document.createElement("div");
+        header.className = "category-header";
+
+        const icon = document.createElement("span");
+        icon.className = "category-icon";
+        icon.textContent = ICONS[className];
+
+        const name = document.createElement("span");
+        name.className = "category-name";
+        name.textContent = CLASS_LABELS[className];
+
+        header.append(icon, name);
+
+        // Описание только для Other Waste
+        if (className === "other_waste") {
+            const description = document.createElement("div");
+            description.className = "category-description";
+            description.textContent = OTHER_WASTE_DESCRIPTION;
+
+            header.style.flexWrap = "wrap";
+            header.appendChild(description);
+        }
+
+        const count = document.createElement("span");
+        count.className = "count";
+        count.textContent = `${items.length} items`;
+
+        const thumbs = document.createElement("div");
+        thumbs.className = "thumbnails";
+
+        if (items.length) {
+            items.slice(0, 5).forEach(item => {
+                const img = document.createElement("img");
+                img.className = "thumb";
+                img.src = item.crop;
+                img.alt = CLASS_LABELS[className];
+                thumbs.appendChild(img);
+            });
+        } else {
+            const empty = document.createElement("span");
+            empty.className = "empty";
+            empty.textContent = "Пока нет предметов";
+            thumbs.appendChild(empty);
+        }
+
+        const accent = document.createElement("div");
+        accent.className = "accent";
+
+        card.append(header, count, thumbs, accent);
+
+        card.addEventListener("click", () => {
+            openCategory(className);
+        });
+
+        categories.appendChild(card);
+    });
+}
+function openCategory(className) {
+    const items = groupedItems[className] || [];
+    document.getElementById("modalTitle").textContent =
+        `${CLASS_LABELS[className]} — ${items.length} предметов`;
+
+    gallery.innerHTML = "";
+
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "В этой категории пока ничего не найдено.";
+        gallery.appendChild(empty);
+    } else {
+        items.forEach((item, index) => {
+            const card = document.createElement("div");
+            card.className = "crop-card";
+
+            const img = document.createElement("img");
+            img.src = item.crop;
+            img.alt = className;
+
+            const caption = document.createElement("div");
+            caption.className = "crop-caption";
+            caption.textContent =
+                `Предмет ${index + 1} · уверенность ${item.confidence}%`;
+
+            card.append(img, caption);
+            gallery.appendChild(card);
+        });
+    }
+
+    modal.classList.add("open");
+}
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function showUser(user) {
+    authOverlay.style.display = "none";
+    document.getElementById("userArea").hidden = false;
+    document.getElementById("userGreeting").textContent =
+        "Здравствуйте, " + user.name;
+}
+
+function setAuthMode(mode) {
+    authMode = mode;
+    authError.textContent = "";
+
+    const registering = mode === "register";
+
+    document.getElementById("authTitle").textContent =
+        registering ? "Создать аккаунт" : "Войти в Sorting";
+
+    document.getElementById("authNote").textContent =
+        registering
+        ? "Заполните данные для регистрации."
+        : "Введите номер телефона и пароль.";
+
+    document.getElementById("nameField").style.display =
+        registering ? "block" : "none";
+
+    document.getElementById("consentField").style.display =
+        registering ? "flex" : "none";
+
+    document.getElementById("authName").required = registering;
+
+    document.getElementById("authPassword").autocomplete =
+        registering ? "new-password" : "current-password";
+
+    authSubmit.textContent =
+        registering ? "Зарегистрироваться" : "Войти";
+
+    document.getElementById("authSwitch").textContent =
+        registering
+        ? "Уже есть аккаунт? Войти"
+        : "Нет аккаунта? Зарегистрироваться";
+}
+
+document.getElementById("authSwitch").addEventListener("click", () => {
+    setAuthMode(authMode === "register" ? "login" : "register");
+});
+
+function normalizePhone(value) {
+    let digits = value.replace(/\D/g, "");
+
+    if (digits.length === 11 && digits.startsWith("8")) {
+        digits = "7" + digits.slice(1);
+    } else if (digits.length === 10) {
+        digits = "7" + digits;
+    }
+
+    if (digits.length !== 11 || !digits.startsWith("77")) {
+        return null;
+    }
+
+    return "+" + digits;
+}
+
+async function checkSession() {
+    try {
+        const response = await fetch("/me", {
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if (data.authenticated && data.role === "user") {
+            showUser(data.user);
+        } else {
+            authOverlay.style.display = "flex";
+        }
+    } catch {
+        authOverlay.style.display = "flex";
+        authError.textContent = "Не удалось подключиться к серверу.";
+    }
+}
+
+authForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    authError.textContent = "";
+
+    const phone = normalizePhone(
+        document.getElementById("authPhone").value
+    );
+
+    const password = document.getElementById("authPassword").value;
+
+    if (!phone) {
+        authError.textContent =
+            "Введите корректный номер Казахстана: +7 7XX XXX XX XX.";
+        return;
+    }
+
+    if (password.length < 8) {
+        authError.textContent = "Пароль должен содержать минимум 8 символов.";
+        return;
+    }
+
+    const payload = {
+        phone,
+        password
+    };
+
+    let endpoint = "/auth/login";
+
+    if (authMode === "register") {
+        const name = document.getElementById("authName").value.trim();
+
+        if (name.length < 2) {
+            authError.textContent = "Введите корректное имя.";
+            return;
+        }
+
+        endpoint = "/auth/register";
+        payload.name = name;
+        payload.consent_to_training =
+            document.getElementById("trainingConsent").checked;
+    }
+
+    authSubmit.disabled = true;
+    authSubmit.textContent = "Проверка...";
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Не удалось выполнить вход.");
+        }
+
+        showUser(data.user);
+        showToast(data.message);
+
+    } catch (error) {
+        authError.textContent = error.message;
+    } finally {
+        authSubmit.disabled = false;
+        authSubmit.textContent =
+            authMode === "register" ? "Зарегистрироваться" : "Войти";
+    }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    await fetch("/logout", {
+        method:"POST",
+        credentials:"same-origin"
+    });
+
+    document.getElementById("userArea").hidden = true;
+    authOverlay.style.display = "flex";
+    setAuthMode("login");
+    document.getElementById("authPassword").value = "";
+});
+
+async function sortImage(file) {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        statusEl.textContent = "Выберите изображение.";
+        return;
+    }
+
+    statusEl.textContent = "⏳ Анализирую изображение...";
+    fileInput.disabled = true;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append(
+        "consent_to_training",
+        document.getElementById("uploadConsent").checked ? "true" : "false"
+    );
+
+    try {
+        const response = await fetch("/predict", {
+            method:"POST",
+            body:formData,
+            credentials:"same-origin"
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            authOverlay.style.display = "flex";
+            throw new Error("Войдите в Sorting.");
+        }
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Ошибка обработки изображения.");
+        }
+
+        resetCategories();
+
+        if (!data.detected || !data.items.length) {
+            statusEl.textContent =
+                "Предметы не распознаны. Попробуйте сделать фото ближе.";
+            return;
+        }
+
+        data.items.forEach(item => {
+            const className = CLASS_NAMES.includes(item.class_name)
+                ? item.class_name
+                : "other_waste";
+
+            groupedItems[className].push(item);
+        });
+
+        renderCategories();
+
+        const total = data.items.length;
+        const filled = Object.values(groupedItems)
+            .filter(items => items.length > 0).length;
+
+        statusEl.textContent =
+            `Найдено объектов: ${total} · Заполнено категорий: ${filled} из 9`;
+
+        showToast(`✓ Сортировка завершена · ${total} объектов`);
+
+    } catch (error) {
+        statusEl.textContent = "Ошибка: " + error.message;
+    } finally {
+        fileInput.disabled = false;
+        fileInput.value = "";
+    }
+}
+
+fileInput.addEventListener("change", event => {
+    sortImage(event.target.files[0]);
+});
+
+uploadZone.addEventListener("dragover", event => {
+    event.preventDefault();
+    uploadZone.classList.add("dragover");
+});
+
+uploadZone.addEventListener("dragleave", () => {
+    uploadZone.classList.remove("dragover");
+});
+
+uploadZone.addEventListener("drop", event => {
+    event.preventDefault();
+    uploadZone.classList.remove("dragover");
+    sortImage(event.dataTransfer.files[0]);
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+    modal.classList.remove("open");
+});
+
+modal.addEventListener("click", event => {
+    if (event.target === modal) modal.classList.remove("open");
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") modal.classList.remove("open");
+});
+
+resetCategories();
+setAuthMode("register");
+checkSession();
+</script>
+</body>
+</html>

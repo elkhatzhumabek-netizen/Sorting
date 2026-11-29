@@ -1,0 +1,1154 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting — Admin</title>
+
+<style>
+:root {
+    --green:#263f2b;
+    --green-light:#e8eee5;
+    --red:#a9362c;
+    --cream:#f7f1e7;
+    --ink:#263329;
+    --muted:#7b8178;
+    --line:#e5dfd3;
+    --white:#fffdf8;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    color:var(--ink);
+    background:#f2efe7;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+button:disabled {opacity:.55;cursor:not-allowed}
+.hidden {display:none!important}
+
+/* LOGIN */
+.login-screen {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:linear-gradient(135deg,#1e3525,#74372f);
+}
+.login-card {
+    width:min(400px,100%);
+    background:var(--white);
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 70px #0004;
+}
+.logo {
+    text-align:center;
+    font-size:32px;
+    font-weight:800;
+    color:var(--green);
+}
+.logo span {color:var(--red)}
+.login-card h2 {
+    text-align:center;
+    color:var(--green);
+    margin:12px 0;
+}
+.login-card p {
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+}
+.login-card label {
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin:16px 0 6px;
+}
+.login-card input {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--line);
+    border-radius:9px;
+}
+.primary {
+    border:0;
+    border-radius:9px;
+    padding:11px 16px;
+    color:white;
+    background:var(--green);
+    font-weight:bold;
+}
+.login-card .primary {width:100%;margin-top:20px}
+.error {
+    color:#b3261e;
+    text-align:center;
+    font-size:13px;
+    min-height:18px;
+    margin-top:12px;
+}
+.back-link {
+    display:block;
+    text-align:center;
+    margin-top:17px;
+    color:var(--green);
+    font-size:13px;
+}
+
+/* MAIN LAYOUT */
+.sidebar {
+    position:fixed;
+    inset:0 auto 0 0;
+    width:225px;
+    padding:25px 16px;
+    background:var(--green);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    z-index:5;
+}
+.sidebar-logo {
+    font-size:26px;
+    font-weight:bold;
+    margin:0 10px 7px;
+}
+.sidebar-logo span {color:#e7a49a}
+.sidebar-sub {
+    font-size:11px;
+    color:#d1dbce;
+    margin:0 10px 30px;
+}
+.nav-button {
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#e9eee7;
+    text-align:left;
+    margin-bottom:6px;
+}
+.nav-button:hover,.nav-button.active {
+    background:#ffffff20;
+    color:white;
+}
+.sidebar-bottom {margin-top:auto}
+.sidebar-bottom a {
+    display:block;
+    color:#e9eee7;
+    text-decoration:none;
+    font-size:13px;
+    padding:13px;
+}
+.sidebar-bottom button {width:100%}
+.main {
+    margin-left:225px;
+    padding:28px 32px;
+    min-height:100vh;
+}
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:25px;
+}
+.topbar h1 {
+    font-size:26px;
+    color:var(--green);
+    margin:0;
+}
+.topbar p {
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:13px;
+}
+.admin-label {
+    background:#e0e9d9;
+    color:#345338;
+    border-radius:30px;
+    padding:9px 13px;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+/* OVERVIEW */
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
+.stat,.panel {
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+}
+.stat {padding:18px}
+.stat-label {font-size:12px;color:var(--muted)}
+.stat-number {
+    font-size:28px;
+    font-weight:bold;
+    color:var(--green);
+    margin-top:8px;
+}
+.panel {
+    padding:20px;
+    margin-bottom:18px;
+}
+.panel h2 {
+    font-size:17px;
+    color:var(--green);
+    margin:0 0 14px;
+}
+.panel p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+.secondary {
+    border:1px solid #d9dfd2;
+    background:#f4f6ef;
+    color:var(--green);
+    border-radius:8px;
+    padding:9px 12px;
+    font-weight:bold;
+}
+.danger {
+    border:0;
+    background:#f6e2df;
+    color:#91352d;
+    border-radius:8px;
+    padding:8px 10px;
+    font-weight:bold;
+}
+
+/* REVIEW */
+.toolbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:16px;
+}
+.toolbar select {
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:white;
+}
+.items {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+    gap:15px;
+}
+.item-card {
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    background:white;
+}
+.item-images {
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px;
+    background:#f1eee7;
+    padding:8px;
+}
+.item-images img {
+    width:100%;
+    height:150px;
+    object-fit:contain;
+    background:white;
+    border-radius:7px;
+}
+.delete-image {
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:27px;
+    height:27px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:#a9362c;
+    color:white;
+    font-size:17px;
+    line-height:27px;
+    box-shadow:0 2px 7px #0003;
+}
+.item-info {padding:13px}
+.item-info h3 {
+    font-size:14px;
+    margin:0 0 7px;
+    color:var(--green);
+}
+.meta {
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.6;
+}
+.item-info label {
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    margin:12px 0 6px;
+}
+.item-info select {
+    width:100%;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:white;
+}
+.item-actions {
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+.item-actions button {width:100%}
+.empty {
+    padding:35px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    background:white;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    grid-column:1/-1;
+}
+
+/* DATASET */
+.dataset-layout {
+    display:grid;
+    grid-template-columns:190px minmax(0,1fr);
+    gap:18px;
+    align-items:start;
+}
+.class-menu {
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:9px;
+}
+.class-tab {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    padding:11px 10px;
+    margin-bottom:4px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--ink);
+    text-align:left;
+    font-size:12px;
+}
+.class-tab:hover,.class-tab.active {
+    background:var(--green-light);
+    color:var(--green);
+    font-weight:bold;
+}
+.class-count {
+    font-size:11px;
+    color:var(--muted);
+}
+.dataset-content {
+    min-width:0;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:17px;
+}
+.dataset-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+.dataset-heading h2 {
+    color:var(--green);
+    font-size:17px;
+    margin:0;
+}
+.dataset-heading span {
+    color:var(--muted);
+    font-size:12px;
+}
+.dataset-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+    gap:12px;
+}
+.dataset-card {
+    position:relative;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:7px;
+    background:white;
+}
+.dataset-card img {
+    width:100%;
+    height:145px;
+    object-fit:contain;
+    background:#f4f1eb;
+    border-radius:7px;
+}
+.dataset-card p {
+    font-size:11px;
+    color:var(--muted);
+    margin:7px 2px 2px;
+}
+.dataset-footer {
+    border-top:1px solid var(--line);
+    margin-top:18px;
+    padding-top:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+.dataset-footer p {
+    margin:0;
+    font-size:12px;
+    color:var(--muted);
+}
+.message {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:12px;
+    min-height:17px;
+}
+@media(max-width:950px) {
+    .sidebar {width:195px}
+    .main {margin-left:195px;padding:22px}
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .dataset-layout {grid-template-columns:160px minmax(0,1fr)}
+}
+@media(max-width:650px) {
+    .sidebar {
+        position:static;
+        width:auto;
+        min-height:auto;
+        padding:15px;
+    }
+    .sidebar-sub {margin-bottom:12px}
+    .sidebar-bottom {margin-top:8px}
+    .main {margin-left:0;padding:15px}
+    .topbar {align-items:flex-start;flex-direction:column}
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .dataset-layout {grid-template-columns:1fr}
+    .class-menu {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    .class-tab {margin:0}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+        <div class="logo">Sorting<span> Admin</span></div>
+        <h2>Панель администратора</h2>
+        <p>Вход разрешён только владельцу проекта.</p>
+
+        <label for="adminPhone">Номер администратора</label>
+        <input id="adminPhone" type="tel"
+               placeholder="+7 7XX XXX XX XX" required>
+
+        <label for="adminPassword">Пароль администратора</label>
+        <input id="adminPassword" type="password"
+               placeholder="Ваш пароль" required>
+
+        <button class="primary" id="loginButton" type="submit">
+            Войти
+        </button>
+
+        <div class="error" id="loginError"></div>
+        <a class="back-link" href="/">Вернуться на Sorting</a>
+    </form>
+</section>
+
+<!-- ADMIN -->
+<div class="hidden" id="adminLayout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">Sorting<span> Admin</span></div>
+        <div class="sidebar-sub">Управление проектом</div>
+
+        <button class="nav-button active" data-page="overview">
+            ◫ &nbsp; Обзор
+        </button>
+        <button class="nav-button" data-page="review">
+            ▣ &nbsp; Проверка объектов
+        </button>
+        <button class="nav-button" data-page="dataset">
+            ▤ &nbsp; Датасет
+        </button>
+
+        <div class="sidebar-bottom">
+            <a href="/" target="_blank">Открыть сайт ↗</a>
+            <button class="nav-button" id="logoutButton">↪ &nbsp; Выйти</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h1 id="pageTitle">Обзор проекта</h1>
+                <p>Управление распознаванием и проверенными данными</p>
+            </div>
+            <div class="admin-label">● ADMINISTRATOR</div>
+        </div>
+
+        <!-- OVERVIEW -->
+        <section id="overviewPage">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Пользователи</div>
+                    <div class="stat-number" id="statUsers">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Фотографии</div>
+                    <div class="stat-number" id="statUploads">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Распознанные объекты</div>
+                    <div class="stat-number" id="statItems">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Исправления</div>
+                    <div class="stat-number" id="statCorrections">—</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="toolbar">
+                    <h2 style="margin:0">Состояние проекта</h2>
+                    <button class="secondary" id="refreshStats">Обновить</button>
+                </div>
+                <p id="datasetSummary">Загрузка статистики...</p>
+            </div>
+
+            <div class="panel">
+                <h2>Как пользоваться панелью</h2>
+                <p>
+                    <b>1.</b> Открой «Проверка объектов» и проверь результат модели.<br>
+                    <b>2.</b> Если модель ошиблась, выбери правильный класс и нажми «Сохранить».<br>
+                    <b>3.</b> Проверенный объект автоматически появится в соответствующем классе датасета.<br>
+                    <b>4.</b> Открой «Датасет», просмотри фотографии и скачай ZIP-архив.
+                </p>
+            </div>
+        </section>
+
+        <!-- REVIEW -->
+        <section id="reviewPage" class="hidden">
+            <div class="panel">
+                <div class="toolbar">
+                    <h2 style="margin:0">Объекты для проверки</h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <select id="confidenceFilter">
+                            <option value="all">Все объекты</option>
+                            <option value="low">Уверенность ниже 60%</option>
+                        </select>
+                        <button class="secondary" id="refreshItems">Обновить</button>
+                    </div>
+                </div>
+
+                <p>
+                    Выбери правильный класс и нажми «Сохранить».
+                    После сохранения объект переместится в датасет.
+                </p>
+
+                <div class="items" id="itemsList"></div>
+                <div class="message" id="reviewMessage"></div>
+            </div>
+        </section>
+
+        <!-- DATASET -->
+        <section id="datasetPage" class="hidden">
+            <div class="dataset-layout">
+
+                <div class="class-menu" id="classMenu"></div>
+
+                <div class="dataset-content">
+                    <div class="dataset-heading">
+                        <h2 id="datasetClassTitle">Battery</h2>
+                        <span id="datasetCount">0 фотографий</span>
+                    </div>
+
+                    <div class="dataset-grid" id="datasetGrid">
+                        <div class="empty">Выбери класс слева.</div>
+                    </div>
+
+                    <div class="dataset-footer">
+                        <p id="datasetFooterText">
+                            Просмотр проверенных объектов
+                        </p>
+                        <button class="primary" id="exportButton">
+                            Скачать ZIP
+                        </button>
+                    </div>
+
+                    <div class="message" id="exportMessage"></div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+const CLASS_NAMES = [
+    "battery",
+    "cardboard",
+    "clear_bottle",
+    "colored_bottle",
+    "hdpe",
+    "metal",
+    "paper",
+    "plastic_bag",
+    "other_waste"
+];
+
+const CLASS_LABELS = {
+    battery:"Battery",
+    cardboard:"Cardboard",
+    clear_bottle:"Clear Bottle",
+    colored_bottle:"Colored Bottle",
+    hdpe:"HDPE",
+    metal:"Metal",
+    paper:"Paper",
+    plastic_bag:"Plastic Bag",
+    other_waste:"Other Waste"
+};
+
+const loginScreen = document.getElementById("loginScreen");
+const adminLayout = document.getElementById("adminLayout");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const loginButton = document.getElementById("loginButton");
+const itemsList = document.getElementById("itemsList");
+const datasetGrid = document.getElementById("datasetGrid");
+
+let currentItems = [];
+let datasetItems = [];
+let activeDatasetClass = "battery";
+
+async function api(url, options = {}) {
+    const response = await fetch(url, {
+        credentials:"same-origin",
+        ...options
+    });
+
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+        ? await response.json()
+        : null;
+
+    if (response.status === 401 || response.status === 403) {
+        if (url !== "/admin/login") showLogin();
+        throw new Error(data?.detail || "Нет доступа.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data?.detail || "Ошибка сервера.");
+    }
+
+    return {response,data};
+}
+
+function showLogin() {
+    adminLayout.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+}
+
+function showAdmin() {
+    loginScreen.classList.add("hidden");
+    adminLayout.classList.remove("hidden");
+    loadStats();
+}
+
+async function checkAdminSession() {
+    try {
+        const result = await api("/me");
+
+        if (result.data.authenticated && result.data.role === "admin") {
+            showAdmin();
+        } else {
+            showLogin();
+        }
+    } catch {
+        showLogin();
+    }
+}
+
+/* LOGIN */
+loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    loginError.textContent = "";
+    loginButton.disabled = true;
+    loginButton.textContent = "Проверка...";
+
+    try {
+        const phone = document.getElementById("adminPhone").value.trim();
+        const password = document.getElementById("adminPassword").value;
+
+        const result = await api("/admin/login", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({phone,password})
+        });
+
+        if (result.data.role !== "admin") {
+            throw new Error("Недостаточно прав.");
+        }
+
+        document.getElementById("adminPassword").value = "";
+        showAdmin();
+
+    } catch (error) {
+        loginError.textContent = error.message;
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Войти";
+    }
+});
+
+/* STATS */
+async function loadStats() {
+    try {
+        const result = await api("/admin/api/stats");
+        const s = result.data;
+
+        document.getElementById("statUsers").textContent = s.users ?? 0;
+        document.getElementById("statUploads").textContent = s.uploads ?? 0;
+        document.getElementById("statItems").textContent = s.items ?? 0;
+        document.getElementById("statCorrections").textContent = s.corrections ?? 0;
+
+        document.getElementById("datasetSummary").textContent =
+            `Пригодных фотографий: ${s.usable_uploads ?? 0}. ` +
+            `Фотографий с согласием на обучение: ${s.training_consent_uploads ?? 0}.`;
+
+    } catch (error) {
+        document.getElementById("datasetSummary").textContent = error.message;
+    }
+}
+
+/* NAVIGATION */
+function showPage(page) {
+    document.getElementById("overviewPage").classList.toggle(
+        "hidden",page !== "overview"
+    );
+    document.getElementById("reviewPage").classList.toggle(
+        "hidden",page !== "review"
+    );
+    document.getElementById("datasetPage").classList.toggle(
+        "hidden",page !== "dataset"
+    );
+
+    const titles = {
+        overview:"Обзор проекта",
+        review:"Проверка объектов",
+        dataset:"Датасет"
+    };
+
+    document.getElementById("pageTitle").textContent = titles[page];
+
+    document.querySelectorAll(".nav-button[data-page]").forEach(button => {
+        button.classList.toggle("active",button.dataset.page === page);
+    });
+
+    if (page === "overview") loadStats();
+    if (page === "review") loadItems();
+    if (page === "dataset") loadDataset();
+}
+
+document.querySelectorAll(".nav-button[data-page]").forEach(button => {
+    button.addEventListener("click",() => showPage(button.dataset.page));
+});
+
+/* CLASS SELECT */
+function makeClassSelect(selected) {
+    const select = document.createElement("select");
+
+    CLASS_NAMES.forEach(className => {
+        const option = document.createElement("option");
+        option.value = className;
+        option.textContent = CLASS_LABELS[className];
+        option.selected = className === selected;
+        select.appendChild(option);
+    });
+
+    return select;
+}
+
+/* REVIEW CARD */
+function createItemCard(item) {
+    const card = document.createElement("article");
+    card.className = "item-card";
+    card.dataset.itemId = item.id;
+
+    const images = document.createElement("div");
+    images.className = "item-images";
+
+    const crop = document.createElement("img");
+    crop.src = item.crop_url;
+    crop.alt = "Вырезанный предмет";
+
+    const original = document.createElement("img");
+    original.src = item.original_url;
+    original.alt = "Исходная фотография";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-image";
+    deleteButton.type = "button";
+    deleteButton.title = "Удалить объект";
+    deleteButton.textContent = "×";
+
+    deleteButton.addEventListener("click",async () => {
+        const confirmed = confirm(
+            "Удалить этот объект? Это действие нельзя отменить."
+        );
+        if (!confirmed) return;
+
+        deleteButton.disabled = true;
+
+        try {
+            await api(`/admin/api/items/${item.id}`, {
+                method:"DELETE"
+            });
+
+            card.remove();
+            showReviewMessage("Объект удалён.");
+            await loadStats();
+
+            if (!itemsList.querySelector(".item-card")) {
+                itemsList.innerHTML =
+                    '<div class="empty">Все объекты проверены.</div>';
+            }
+
+        } catch (error) {
+            showReviewMessage(error.message);
+            deleteButton.disabled = false;
+        }
+    });
+
+    images.append(crop,original,deleteButton);
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `Объект #${item.id}`;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent =
+        `Предсказание: ${item.predicted_class} · ` +
+        `Уверенность: ${item.confidence}%`;
+
+    const label = document.createElement("label");
+    label.textContent = "Выбери правильный класс";
+
+    const select = makeClassSelect(
+        item.corrected_class || item.predicted_class
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const save = document.createElement("button");
+    save.className = "primary";
+    save.textContent = "Сохранить";
+
+    save.addEventListener("click",async () => {
+        save.disabled = true;
+        save.textContent = "Сохранение...";
+
+        try {
+            await api(`/admin/api/items/${item.id}/correct`, {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    new_class:select.value
+                })
+            });
+
+            card.remove();
+            showReviewMessage(
+                `Объект #${item.id} сохранён в ${CLASS_LABELS[select.value]}.`
+            );
+
+            await loadStats();
+
+            if (!itemsList.querySelector(".item-card")) {
+                itemsList.innerHTML =
+                    '<div class="empty">Все объекты проверены. Новых объектов нет.</div>';
+            }
+
+        } catch (error) {
+            showReviewMessage(error.message);
+            save.disabled = false;
+            save.textContent = "Сохранить";
+        }
+    });
+
+    actions.appendChild(save);
+    info.append(heading,meta,label,select,actions);
+    card.append(images,info);
+
+    return card;
+}
+
+function showReviewMessage(message) {
+    document.getElementById("reviewMessage").textContent = message;
+}
+
+/* LOAD REVIEW OBJECTS */
+async function loadItems() {
+    itemsList.innerHTML =
+        '<div class="empty">Загрузка объектов...</div>';
+
+    document.getElementById("reviewMessage").textContent = "";
+
+    const lowConfidence =
+        document.getElementById("confidenceFilter").value === "low";
+
+    try {
+        const result = await api(
+            `/admin/api/items?limit=100&offset=0&low_confidence=${lowConfidence}`
+        );
+
+        currentItems = result.data.items || [];
+
+        /* Показываем только объекты, которые ещё не исправлены */
+        currentItems = currentItems.filter(item => !item.corrected_class);
+
+        itemsList.innerHTML = "";
+
+        if (!currentItems.length) {
+            itemsList.innerHTML =
+                '<div class="empty">Новых объектов для проверки нет.</div>';
+            return;
+        }
+
+        currentItems.forEach(item => {
+            itemsList.appendChild(createItemCard(item));
+        });
+
+    } catch (error) {
+        itemsList.innerHTML =
+            '<div class="empty">Не удалось загрузить объекты.</div>';
+        showReviewMessage(error.message);
+    }
+}
+
+/* DATASET CLASS MENU */
+function buildClassMenu() {
+    const menu = document.getElementById("classMenu");
+    menu.innerHTML = "";
+
+    CLASS_NAMES.forEach(className => {
+        const button = document.createElement("button");
+        button.className = "class-tab";
+        button.dataset.class = className;
+
+        const name = document.createElement("span");
+        name.textContent = CLASS_LABELS[className];
+
+        const count = document.createElement("span");
+        count.className = "class-count";
+        count.textContent = datasetItems.filter(item =>
+            item.corrected_class === className && item.usable !== 0
+        ).length;
+
+        button.append(name,count);
+
+        button.addEventListener("click",() => {
+            activeDatasetClass = className;
+            renderDatasetClass();
+        });
+
+        menu.appendChild(button);
+    });
+}
+
+/* LOAD ALL ITEMS FOR DATASET */
+async function loadDataset() {
+    datasetGrid.innerHTML =
+        '<div class="empty">Загрузка датасета...</div>';
+
+    try {
+        /*
+          Загружаем записи порциями.
+          Если в базе больше 100 объектов, будут запрошены следующие страницы.
+        */
+        datasetItems = [];
+        let offset = 0;
+        const limit = 100;
+
+        while (true) {
+            const result = await api(
+                `/admin/api/items?limit=${limit}&offset=${offset}&low_confidence=false`
+            );
+
+            const batch = result.data.items || [];
+            datasetItems.push(...batch);
+
+            if (batch.length < limit) break;
+            offset += limit;
+
+            if (offset >= 10000) break;
+        }
+
+        buildClassMenu();
+        renderDatasetClass();
+
+    } catch (error) {
+        datasetGrid.innerHTML =
+            '<div class="empty">Не удалось загрузить датасет.</div>';
+        document.getElementById("exportMessage").textContent = error.message;
+    }
+}
+
+/* SHOW SELECTED DATASET CLASS */
+function renderDatasetClass() {
+    document.querySelectorAll(".class-tab").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.class === activeDatasetClass
+        );
+    });
+
+    const className = activeDatasetClass;
+
+    const selectedItems = datasetItems.filter(item =>
+        item.corrected_class === className && item.usable !== 0
+    );
+
+    document.getElementById("datasetClassTitle").textContent =
+        CLASS_LABELS[className];
+
+    document.getElementById("datasetCount").textContent =
+        `${selectedItems.length} объектов`;
+
+    document.getElementById("datasetFooterText").textContent =
+        `Класс: ${CLASS_LABELS[className]}`;
+
+    datasetGrid.innerHTML = "";
+
+    if (!selectedItems.length) {
+        datasetGrid.innerHTML =
+            '<div class="empty">В этом классе пока нет проверенных объектов.</div>';
+    } else {
+        selectedItems.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "dataset-card";
+
+            const img = document.createElement("img");
+            img.src = item.crop_url;
+            img.alt = CLASS_LABELS[className];
+
+            const caption = document.createElement("p");
+            caption.textContent = `Объект #${item.id}`;
+
+            card.append(img,caption);
+            datasetGrid.appendChild(card);
+        });
+    }
+
+    buildClassMenu();
+}
+
+/* EXPORT ZIP */
+document.getElementById("exportButton").addEventListener("click",async () => {
+    const button = document.getElementById("exportButton");
+    const message = document.getElementById("exportMessage");
+
+    button.disabled = true;
+    button.textContent = "Подготовка...";
+    message.textContent = "Формирую ZIP-архив...";
+
+    try {
+        const response = await fetch("/admin/api/export", {
+            credentials:"same-origin"
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            showLogin();
+            throw new Error("Сессия администратора завершена.");
+        }
+
+        if (!response.ok) {
+            let detail = "Не удалось скачать датасет.";
+            try {
+                const data = await response.json();
+                detail = data.detail || detail;
+            } catch {}
+            throw new Error(detail);
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "sorting_verified_dataset.zip";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url),1000);
+        message.textContent = "ZIP-архив скачан.";
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Скачать ZIP";
+    }
+});
+
+/* BUTTONS */
+document.getElementById("refreshStats").addEventListener("click",loadStats);
+document.getElementById("refreshItems").addEventListener("click",loadItems);
+
+document.getElementById("confidenceFilter").addEventListener(
+    "change",loadItems
+);
+
+document.getElementById("logoutButton").addEventListener("click",async () => {
+    try {
+        await fetch("/logout",{
+            method:"POST",
+            credentials:"same-origin"
+        });
+    } finally {
+        showLogin();
+        loginForm.reset();
+    }
+});
+
+/* START */
+checkAdminSession();
+</script>
+
+</body>
+</html>
