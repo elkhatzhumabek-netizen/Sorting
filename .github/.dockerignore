@@ -1,0 +1,13 @@
+
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.env
+data/
+uploads/
+sorting.db
+checkpoint_best_ema.pth
+models/
